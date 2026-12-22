@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calistenia Militar 28 Días</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            neon: '#39ff14',
+            cyanx: '#00f0ff',
+            surface: '#111827',
+            surface2: '#1f2937',
+            bgdark: '#06090f',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base móvil tipo app nativa para Android */
+    html, body {
+      background-color: #06090f;
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #06090f; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    .btn-tap:active { transform: scale(0.97); }
+    .glow-neon { box-shadow: 0 0 20px rgba(57, 255, 20, 0.25); }
+    .glow-cyan { box-shadow: 0 0 20px rgba(0, 240, 255, 0.25); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#06090f] text-gray-100 select-none">
+
+  <!-- Barra Superior Fija -->
+  <header class="sticky top-0 z-30 bg-[#06090f]/95 backdrop-blur-md border-b border-gray-800/80 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-neon shadow-[0_0_8px_#39ff14]"></span>
+          Calistenia Militar 28 Días
+        </h1>
+        <p class="text-[11px] text-gray-400 font-medium">Superseries • Hombro Seguro • Offline</p>
+      </div>
+      <div class="text-right">
+        <span id="header-progress-pct" class="text-sm font-black text-cyanx">0%</span>
+        <p id="header-progress-sub" class="text-[10px] text-gray-400">0/28 días</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-28">
+
+    <!-- Banner de cuidado hombro izquierdo -->
+    <div class="mb-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 flex items-start gap-2.5">
+      <svg class="w-5 h-5 text-neon shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+      <p class="text-[11px] text-emerald-100 leading-snug">
+        <strong class="font-bold text-neon">Modo Hombro Seguro activo:</strong> Push-ups estándar, diamante y declinadas fueron adaptadas a <em>Knee Push-ups controladas</em>, <em>Incline</em> o <em>Wall Angels</em>. Piernas y core escalados desde tu nivel actual.
+      </p>
+    </div>
+
+    <!-- ==================== VISTA 1: PLAN (28 DÍAS) ==================== -->
+    <section id="view-plan" class="fade-in space-y-4">
+      <div class="rounded-2xl bg-surface border border-gray-800 p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Progreso del Programa</span>
+          <span id="plan-progress-label" class="text-xs font-bold text-neon">0 de 28 completados</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+          <div id="plan-progress-bar" class="h-full bg-gradient-to-r from-neon to-cyanx transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Lista de las 4 semanas -->
+      <div id="weeks-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== VISTA 2: ENTRENAR HOY ==================== -->
+    <section id="view-train" class="hidden fade-in space-y-4">
+      <!-- Cabecera del día -->
+      <div class="rounded-2xl bg-surface border border-gray-800 p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+              <span id="train-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyanx/15 text-cyanx border border-cyanx/30">
+                Semana 1 • Día 1
+              </span>
+              <span id="train-type-badge" class="hidden inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-neon border border-emerald-500/30">
+                Hombro seguro
+              </span>
+            </div>
+            <h2 id="train-title" class="text-lg font-extrabold text-white leading-tight">Push-Up Basics</h2>
+            <p id="train-subtitle" class="text-xs text-gray-400 mt-0.5">3 rondas • Descanso 60s</p>
+          </div>
+          <button onclick="openGuideModal()" class="btn-tap shrink-0 px-3 py-2 rounded-xl bg-surface2 border border-gray-700 text-[11px] font-bold text-cyanx hover:border-cyanx/60">
+            Guía y Forma
+          </button>
+        </div>
+
+        <!-- Cronómetro TOTAL de la rutina (solo en días de entrenamiento) -->
+        <div id="total-timer-box" class="mt-4 rounded-xl bg-[#0a0f18] border border-gray-800 p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Tiempo Total Rutina</p>
+            <p id="total-timer-display" class="text-2xl font-black tabular-nums text-white tracking-tight">00:00</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-toggle-total" onclick="toggleTotalTimer()" class="btn-tap px-4 py-2.5 rounded-xl bg-neon text-gray-950 font-extrabold text-xs glow-neon">
+              Iniciar Rutina
+            </button>
+            <button onclick="resetCurrentSession()" title="Reiniciar sesión" class="btn-tap p-2.5 rounded-xl bg-surface2 border border-gray-700 text-gray-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Escenario dinámico de entrenamiento / descanso / evaluación -->
+      <div id="train-stage"></div>
+    </section>
+
+    <!-- ==================== VISTA 3: PROGRESO ==================== -->
+    <section id="view-progress" class="hidden fade-in space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-surface border border-gray-800 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Completados</p>
+          <p id="stat-days" class="text-3xl font-black text-neon mt-1">0<span class="text-base text-gray-500 font-bold">/28</span></p>
+        </div>
+        <div class="rounded-2xl bg-surface border border-gray-800 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Avance Total</p>
+          <p id="stat-pct" class="text-3xl font-black text-cyanx mt-1">0%</p>
+        </div>
+        <div class="rounded-2xl bg-surface border border-gray-800 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Tiempo Total</p>
+          <p id="stat-time" class="text-2xl font-black text-white mt-1 tabular-nums">00:00</p>
+        </div>
+        <div class="rounded-2xl bg-surface border border-gray-800 p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Racha Actual</p>
+          <p id="stat-streak" class="text-2xl font-black text-white mt-1">0 días</p>
+        </div>
+      </div>
+
+      <!-- Comparativa Semana 1 vs Semana 4 (Assessments) -->
+      <div class="rounded-2xl bg-surface border border-cyanx/30 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white">Comparativa: Semana 1 vs Semana 4</h3>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyanx/15 text-cyanx">Max Out</span>
+        </div>
+        <div id="comparison-table" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Historial de sesiones -->
+      <div class="rounded-2xl bg-surface border border-gray-800 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-white">Historial Reciente</h3>
+          <button onclick="clearAllProgress()" class="btn-tap text-[11px] font-semibold text-red-400 hover:text-red-300">
+            Reiniciar progreso
+          </button>
+        </div>
+        <div id="history-list" class="space-y-2 text-xs text-gray-400">
+          <p class="text-center py-4">Aún no has completado ningún día.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de Navegación Inferior Fija -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#0a0f18]/95 backdrop-blur-md border-t border-gray-800 px-3 py-2">
+    <div class="max-w-md mx-auto grid grid-cols-3 gap-2">
+      <button onclick="switchTab('plan')" id="nav-plan" class="btn-tap flex flex-col items-center justify-center py-2 px-1 rounded-xl text-cyanx bg-cyanx/10 border border-cyanx/25">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px] font-bold">Plan (28 Días)</span>
+      </button>
+
+      <button onclick="switchTab('train')" id="nav-train" class="btn-tap flex flex-col items-center justify-center py-2 px-1 rounded-xl text-gray-400 border border-transparent">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+        <span class="text-[11px] font-bold">Entrenar Hoy</span>
+      </button>
+
+      <button onclick="switchTab('progress')" id="nav-progress" class="btn-tap flex flex-col items-center justify-center py-2 px-1 rounded-xl text-gray-400 border border-transparent">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[11px] font-bold">Progreso</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Guía de Progresiones y Forma -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[82vh] flex flex-col rounded-2xl bg-surface border border-gray-700 shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-gray-800 flex items-center justify-between bg-[#0c121e]">
+        <h3 class="text-sm font-extrabold text-white">Guía de Progresiones y Forma</h3>
+        <button onclick="closeGuideModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs leading-relaxed">
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3">
+          <p class="font-bold text-neon mb-1">Push-Ups (Adaptación Hombro Seguro)</p>
+          <p class="text-gray-300">Mantén codos a 45° del torso, core apretado y escápulas estables. Si hay molestia en el hombro izquierdo, usa <strong>Knee Push-ups</strong> o <strong>Incline Push-ups</strong> (manos en silla/pared) y omite flexiones diamante o declinadas.</p>
+        </div>
+        <div class="rounded-xl bg-[#0a0f18] border border-gray-800 p-3">
+          <p class="font-bold text-cyanx mb-1">Wall Angels & Superman Hold</p>
+          <p class="text-gray-300">Espalda pegada a la pared en Wall Angels, desliza brazos sin arquear la lumbar. En Superman Hold, cuello neutro y eleva pecho y piernas con control (tu base: 25s).</p>
+        </div>
+        <div class="rounded-xl bg-[#0a0f18] border border-gray-800 p-3">
+          <p class="font-bold text-cyanx mb-1">Squats con banda & Lunges</p>
+          <p class="text-gray-300">Pies al ancho de hombros, rodillas siguiendo la punta de los pies y empuje desde talones. En lunges mantén torso erguido (tu base: 4x15 squats c/banda, 4x10 lunges).</p>
+        </div>
+        <div class="rounded-xl bg-[#0a0f18] border border-gray-800 p-3">
+          <p class="font-bold text-cyanx mb-1">Plank & Side Plank</p>
+          <p class="text-gray-300">Antebrazos bajo los hombros, línea recta de cabeza a talones, sin hundir la cadera. Tu base actual: 30s.</p>
+        </div>
+        <div class="rounded-xl bg-[#0a0f18] border border-gray-800 p-3">
+          <p class="font-bold text-cyanx mb-1">Calf Raises & Glute Bridges</p>
+          <p class="text-gray-300">Sube en 1s, pausa 1s arriba y baja lento. En Glute Bridge empuja con talones y aprieta glúteos arriba.</p>
+        </div>
+      </div>
+      <div class="p-3 border-t border-gray-800 bg-[#0c121e]">
+        <button onclick="closeGuideModal()" class="btn-tap w-full py-3 rounded-xl bg-cyanx text-gray-950 font-extrabold text-xs">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast (notificación no bloqueante en lugar de alert) -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-surface2 border border-cyanx/50 text-white text-xs font-bold shadow-lg whitespace-nowrap">
+    Mensaje
+  </div>
+
+  <script>
+    /*************************************************************************
+     * FASES DE CALENTAMIENTO (WARM-UP 5 MIN) Y VUELTA A LA CALMA (COOL-DOWN 5 MIN)
+     *************************************************************************/
+    const WARMUP_STEPS = [
+      { name: 'Rotación suave de hombros y escápulas', seconds: 60, tip: 'Círculos lentos y amplios sin dolor en el hombro izquierdo.' },
+      { name: 'Movilidad de cadera y tobillos', seconds: 60, tip: 'Círculos de cadera y tobillo para preparar rodillas y pisada.' },
+      { name: 'Sentadillas suaves sin peso', seconds: 60, tip: 'Ritmo controlado, bajando cómodo para activar cuádriceps y glúteos.' },
+      { name: 'Activación de core (abdomen firme)', seconds: 60, tip: 'De pie o en cuadrupedia, exhala apretando el abdomen suavemente.' },
+      { name: 'Wall slides cortos (hombro seguro)', seconds: 60, tip: 'Espalda en pared, sube solo hasta un rango cómodo sin molestia.' },
+    ];
+
+    const COOLDOWN_STEPS = [
+      { name: 'Estiramiento suave de pecho (sin forzar)', seconds: 60, tip: 'Abre el pecho con suavidad, cero tensión aguda en el hombro izquierdo.' },
+      { name: 'Estiramiento de cuádriceps', seconds: 60, tip: '30 seg por pierna, apóyate en la pared si lo necesitas.' },
+      { name: 'Estiramiento de isquiotibiales', seconds: 60, tip: '30 seg por pierna, espalda recta y respiración profunda.' },
+      { name: 'Estiramiento de gemelos', seconds: 60, tip: '30 seg por pierna, talón firme en el suelo.' },
+      { name: 'Espalda baja / Postura del niño', seconds: 60, tip: 'Relaja hombros, cuello y zona lumbar durante 1 minuto.' },
+    ];
+
+    /*************************************************************************
+     * PLAN COMPLETO 28 DÍAS (ADAPTADO A NIVEL ACTUAL Y HOMBRO IZQUIERDO)
+     *************************************************************************/
+    const PLAN_28 = [
+      // SEMANA 1
+      { id: 1, week: 1, day: 1, title: 'Push-Up Basics', kind: 'workout', rounds: 3, restSec: 60, shoulderSafe: true,
+        note: 'Adaptado a tu base: sentadillas con banda y plancha de 30s. Push-ups de rodillas controladas.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '10 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '15 reps' },
+          { name: 'Plank hold', type: 'iso', target: '30 seg', seconds: 30 },
+        ]
+      },
+      { id: 2, week: 1, day: 2, title: 'Squat & Lunge Day', kind: 'workout', rounds: 4, restSec: 60, shoulderSafe: true,
+        note: 'Enfoque en tren inferior y estabilidad del core.',
+        exercises: [
+          { name: 'Squats con banda', type: 'reps', target: '15 reps' },
+          { name: 'Static Lunges', type: 'reps', target: '10/lado' },
+          { name: 'Plank hold', type: 'iso', target: '30 seg', seconds: 30 },
+        ]
+      },
+      { id: 3, week: 1, day: 3, title: 'Rest & Recovery', kind: 'rest',
+        note: 'Día de recuperación activa. El músculo crece mientras descansas.',
+        checklist: ['Caminata ligera - 15-20 min', 'Estiramiento estático - 10 min', 'Hidratación - 8 vasos de agua', 'Reflexionar sobre Día 1 y 2', 'Prepararse para mañana']
+      },
+      { id: 4, week: 1, day: 4, title: 'Push-Up Progress', kind: 'workout', rounds: 3, restSec: 60, shoulderSafe: true,
+        note: 'Fortalece la espalda alta y movilidad del hombro con Wall Angels.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '10 reps', safe: true },
+          { name: 'Wall Angels', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Plank hold', type: 'iso', target: '30 seg', seconds: 30 },
+        ]
+      },
+      { id: 5, week: 1, day: 5, title: 'Lower Body Blast', kind: 'workout', rounds: 4, restSec: 60, shoulderSafe: true,
+        note: 'Potencia en piernas y glúteos.',
+        exercises: [
+          { name: 'Squats con banda', type: 'reps', target: '15 reps' },
+          { name: 'Reverse Lunges', type: 'reps', target: '10/lado' },
+          { name: 'Glute Bridges', type: 'reps', target: '15 reps' },
+        ]
+      },
+      { id: 6, week: 1, day: 6, title: 'Full Body Circuit', kind: 'workout', rounds: 3, restSec: 45, shoulderSafe: true,
+        note: 'Circuito completo con descanso reducido a 45 segundos.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '10 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '15 reps' },
+          { name: 'Plank hold', type: 'iso', target: '30 seg', seconds: 30 },
+          { name: 'Lunges', type: 'reps', target: '10/lado' },
+        ]
+      },
+      { id: 7, week: 1, day: 7, title: 'Week 1 Assessment', kind: 'assessment',
+        note: 'Evaluación de la Semana 1. Usa el cronómetro regresivo de 60s para repeticiones máximas y el ascendente para tu plancha máxima.',
+        metrics: [
+          { key: 'pushups', label: 'Max Knee Push-ups (1 min)', unit: 'reps' },
+          { key: 'squats', label: 'Max Squats con banda (1 min)', unit: 'reps' },
+          { key: 'plank', label: 'Max Plank hold', unit: 'seg' },
+        ]
+      },
+
+      // SEMANA 2
+      { id: 8, week: 2, day: 1, title: 'Standard Push-Ups (Adapt.)', kind: 'workout', rounds: 4, restSec: 60, shoulderSafe: true,
+        note: 'Adaptado para proteger tu hombro izquierdo: Knee Push-ups controladas.',
+        exercises: [
+          { name: 'Knee Push-ups (controladas)', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '18 reps' },
+          { name: 'Plank hold', type: 'iso', target: '35 seg', seconds: 35 },
+        ]
+      },
+      { id: 9, week: 2, day: 2, title: 'Upper Back Day', kind: 'workout', rounds: 4, restSec: 60, shoulderSafe: true,
+        note: 'Fortalecimiento de cadena posterior y estabilidad escapular.',
+        exercises: [
+          { name: 'Wall Angels', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Superman Holds', type: 'iso', target: '25 seg', seconds: 25 },
+          { name: 'Lunges', type: 'reps', target: '10/lado' },
+          { name: 'Plank hold', type: 'iso', target: '35 seg', seconds: 35 },
+        ]
+      },
+      { id: 10, week: 2, day: 3, title: 'Rest & Recovery', kind: 'rest',
+        note: 'Descanso activo obligatorio para consolidar el progreso.',
+        checklist: ['Caminata ligera - 20 min', 'Rodillo / automasaje - 10 min', 'Hidratación - 8 vasos', 'Estiramiento suave', 'Preparar Semana 2']
+      },
+      { id: 11, week: 2, day: 4, title: 'Upper Body Day', kind: 'workout', rounds: 4, restSec: 60, shoulderSafe: true,
+        note: 'Diamond push-ups sustituidas por Wall Angels / Incline para cuidar tu hombro.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Incline Push-ups (suaves)', type: 'reps', target: '10 reps', safe: true },
+          { name: 'Wall Angels', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Plank hold', type: 'iso', target: '40 seg', seconds: 40 },
+        ]
+      },
+      { id: 12, week: 2, day: 5, title: 'Lower Body Power', kind: 'workout', rounds: 4, restSec: 60, shoulderSafe: true,
+        note: 'Mayor volumen en piernas y gemelos.',
+        exercises: [
+          { name: 'Squats con banda', type: 'reps', target: '18 reps' },
+          { name: 'Walking Lunges', type: 'reps', target: '20 pasos' },
+          { name: 'Calf Raises', type: 'reps', target: '20 reps' },
+        ]
+      },
+      { id: 13, week: 2, day: 6, title: 'Full Body Circuit', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Circuito de cuerpo completo con 45 segundos de descanso.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Wall Angels', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '20 reps' },
+          { name: 'Plank hold', type: 'iso', target: '45 seg', seconds: 45 },
+        ]
+      },
+      { id: 14, week: 2, day: 7, title: 'Week 2 Assessment', kind: 'assessment',
+        note: 'Compara tus marcas con la Semana 1.',
+        metrics: [
+          { key: 'pushups', label: 'Max Knee Push-ups (1 min)', unit: 'reps' },
+          { key: 'squats', label: 'Max Squats con banda (1 min)', unit: 'reps' },
+          { key: 'plank', label: 'Max Plank hold', unit: 'seg' },
+        ]
+      },
+
+      // SEMANA 3
+      { id: 15, week: 3, day: 1, title: 'Push-Up Variations (Adapt.)', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Variaciones adaptadas a tu hombro izquierdo. Mantén control en cada repetición.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Incline Push-ups (silla/pared)', type: 'reps', target: '10 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '20 reps' },
+          { name: 'Plank hold', type: 'iso', target: '50 seg', seconds: 50 },
+        ]
+      },
+      { id: 16, week: 3, day: 2, title: 'Wall Angels Progress', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Movilidad escapular y core lateral.',
+        exercises: [
+          { name: 'Wall Angels', type: 'reps', target: '15 reps', safe: true },
+          { name: 'Superman Holds', type: 'iso', target: '30 seg', seconds: 30 },
+          { name: 'Knee Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Side Plank', type: 'iso', target: '20 seg/lado', seconds: 20 },
+        ]
+      },
+      { id: 17, week: 3, day: 3, title: 'Rest & Recovery', kind: 'rest',
+        note: 'Recuperación profunda a mitad del reto de 28 días.',
+        checklist: ['Caminata ligera - 20-30 min', 'Estiramiento profundo - 15 min', 'Hidratación - 8+ vasos', 'Sueño de calidad - 8 horas', 'Visualiza tu progreso']
+      },
+      { id: 18, week: 3, day: 4, title: 'Explosive Day', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Trabajo dinámico de piernas y resistencia de core.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Squats con banda (rápidas)', type: 'reps', target: '15 reps' },
+          { name: 'Walking Lunges', type: 'reps', target: '24 pasos' },
+          { name: 'Plank hold', type: 'iso', target: '60 seg', seconds: 60 },
+        ]
+      },
+      { id: 19, week: 3, day: 5, title: 'Core & Arms', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Brazos y zona media con protección del hombro izquierdo.',
+        exercises: [
+          { name: 'Incline Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Wall Angels', type: 'reps', target: '15 reps', safe: true },
+          { name: 'Knee Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Plank hold', type: 'iso', target: '45 seg', seconds: 45 },
+        ]
+      },
+      { id: 20, week: 3, day: 6, title: 'Full Body EMOM', kind: 'workout', rounds: 3, restSec: 45, shoulderSafe: true,
+        note: 'Adaptado a formato superserie continua de 3 rondas.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '10 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '15 reps' },
+          { name: 'Lunges', type: 'reps', target: '8/lado' },
+          { name: 'Plank hold', type: 'iso', target: '40 seg', seconds: 40 },
+        ]
+      },
+      { id: 21, week: 3, day: 7, title: 'Week 3 Assessment', kind: 'assessment',
+        note: 'Prueba de cierre de la Semana 3.',
+        metrics: [
+          { key: 'pushups', label: 'Max Knee Push-ups (1 min)', unit: 'reps' },
+          { key: 'squats', label: 'Max Squats con banda (1 min)', unit: 'reps' },
+          { key: 'plank', label: 'Max Plank hold', unit: 'seg' },
+        ]
+      },
+
+      // SEMANA 4
+      { id: 22, week: 4, day: 1, title: 'Peak Push-Ups (Adapt.)', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Semana pico. Mantén forma estricta y cero dolor en el hombro.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '15 reps', safe: true },
+          { name: 'Incline Push-ups', type: 'reps', target: '12 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '20 reps' },
+          { name: 'Plank hold', type: 'iso', target: '60 seg', seconds: 60 },
+        ]
+      },
+      { id: 23, week: 4, day: 2, title: 'Peak Upper Back', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Espalda alta, postura y core lateral.',
+        exercises: [
+          { name: 'Wall Angels', type: 'reps', target: '15 reps', safe: true },
+          { name: 'Superman Holds', type: 'iso', target: '30 seg', seconds: 30 },
+          { name: 'Knee Push-ups', type: 'reps', target: '15 reps', safe: true },
+          { name: 'Side Plank', type: 'iso', target: '30 seg/lado', seconds: 30 },
+        ]
+      },
+      { id: 24, week: 4, day: 3, title: 'Rest & Taper', kind: 'rest',
+        note: 'Descanso y descarga antes de los días finales.',
+        checklist: ['Caminata ligera - 15 min', 'Estiramiento suave - 10 min', 'Hidratación óptima', 'Comer limpio hoy', 'Prepararse para el Max Out']
+      },
+      { id: 25, week: 4, day: 4, title: 'Peak Lower Body', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Máxima resistencia en piernas y pantorrillas.',
+        exercises: [
+          { name: 'Squats con banda', type: 'reps', target: '25 reps' },
+          { name: 'Walking Lunges', type: 'reps', target: '30 pasos' },
+          { name: 'Calf Raises', type: 'reps', target: '25 reps' },
+        ]
+      },
+      { id: 26, week: 4, day: 5, title: 'Full Body Finale', kind: 'workout', rounds: 4, restSec: 45, shoulderSafe: true,
+        note: 'Última rutina completa antes del test final.',
+        exercises: [
+          { name: 'Knee Push-ups', type: 'reps', target: '15 reps', safe: true },
+          { name: 'Wall Angels', type: 'reps', target: '15 reps', safe: true },
+          { name: 'Squats con banda', type: 'reps', target: '25 reps' },
+          { name: 'Plank hold', type: 'iso', target: '60 seg', seconds: 60 },
+        ]
+      },
+      { id: 27, week: 4, day: 6, title: 'MAX OUT TEST DAY', kind: 'assessment',
+        note: '¡Día de récords personales! Compara tus números con la Semana 1.',
+        metrics: [
+          { key: 'pushups', label: 'Max Knee Push-ups (1 min)', unit: 'reps' },
+          { key: 'squats', label: 'Max Squats con banda (1 min)', unit: 'reps' },
+          { key: 'plank', label: 'Max Plank hold', unit: 'seg' },
+        ]
+      },
+      { id: 28, week: 4, day: 7, title: 'Celebrate & Plan', kind: 'rest',
+        note: '¡Completaste los 28 días de Calistenia Militar!',
+        checklist: ['Comparar Semana 1 vs Semana 4', 'Reconocer tus ganancias de fuerza', 'Planear tus próximas 4 semanas', 'Día de descanso total']
+      },
+    ];
+
+    /*************************************************************************
+     * UTILIDADES (TIEMPO, SONIDO, VIBRACIÓN, TOAST)
+     *************************************************************************/
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function playBeep(freq = 800, dur = 0.15, times = 1) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(times > 1 ? [120, 80, 120] : 100);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        for (let i = 0; i < times; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.12;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const start = ctx.currentTime + i * (dur + 0.08);
+          osc.start(start);
+          osc.stop(start + dur);
+        }
+      } catch (e) {}
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    /*************************************************************************
+     * PERSISTENCIA (localStorage)
+     *************************************************************************/
+    const STORAGE_KEY = 'calistenia_militar_28_v2';
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              completed: parsed.completed || {},
+              assessments: parsed.assessments || {}, // { [dayId]: { pushups, squats, plank } }
+              activeDayId: parsed.activeDayId || 1,
+            };
+          }
+        }
+      } catch (e) {}
+      return { completed: {}, assessments: {}, activeDayId: 1 };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    /*************************************************************************
+     * ESTADO DE LA SESIÓN (3 CRONÓMETROS + WARM-UP + COOL-DOWN + ASSESSMENT)
+     *************************************************************************/
+    let session = {
+      started: false,
+      paused: false,
+      finished: false,
+      phase: 'warmup', // 'warmup' | 'workout' | 'cooldown' | 'done'
+      phaseIdx: 0,
+      phaseSecLeft: 0,
+      phaseTotalSec: 0,
+      phaseInterval: null,
+
+      totalSec: 0,
+      totalInterval: null,
+
+      currentRound: 1,
+      currentExIdx: 0,
+      inRest: false,
+
+      exSec: 0,
+      exCountdown: 0,
+      exTotalIso: 0,
+      exRunning: false,
+      exInterval: null,
+
+      restSecLeft: 0,
+      restTotal: 60,
+      restInterval: null,
+    };
+
+    // Estado de cronómetros para los días de Evaluación / Max Out
+    let assessTimer = {
+      activeKey: null,   // 'pushups' | 'squats' | 'plank'
+      mode: null,        // 'countdown' | 'stopwatch'
+      running: false,
+      seconds: 0,        // segundos restantes (countdown) o transcurridos (stopwatch)
+      interval: null,
+    };
+
+    function clearAllIntervals() {
+      clearInterval(session.totalInterval);
+      clearInterval(session.exInterval);
+      clearInterval(session.restInterval);
+      clearInterval(session.phaseInterval);
+      clearInterval(assessTimer.interval);
+      session.totalInterval = null;
+      session.exInterval = null;
+      session.restInterval = null;
+      session.phaseInterval = null;
+      assessTimer.interval = null;
+    }
+
+    function resetSessionVars() {
+      clearAllIntervals();
+      session = {
+        started: false, paused: false, finished: false,
+        phase: 'warmup', phaseIdx: 0, phaseSecLeft: 0, phaseTotalSec: 0, phaseInterval: null,
+        totalSec: 0, totalInterval: null,
+        currentRound: 1, currentExIdx: 0, inRest: false,
+        exSec: 0, exCountdown: 0, exTotalIso: 0, exRunning: false, exInterval: null,
+        restSecLeft: 0, restTotal: 60, restInterval: null,
+      };
+      assessTimer = { activeKey: null, mode: null, running: false, seconds: 0, interval: null };
+    }
+
+    function getActiveDay() {
+      return PLAN_28.find(d => d.id === state.activeDayId) || PLAN_28[0];
+    }
+
+    function renderTrainView() {
+      const day = getActiveDay();
+      document.getElementById('train-badge').textContent = `Semana ${day.week} • Día ${day.day}`;
+      document.getElementById('train-title').textContent = day.title;
+      document.getElementById('train-subtitle').textContent =
+        day.kind === 'rest'
+          ? 'Recuperación activa • Checklist'
+          : day.kind === 'assessment'
+            ? 'Evaluación • Cronómetros integrados'
+            : `${day.rounds} rondas • Descanso ${day.restSec}s`;
+
+      const typeBadge = document.getElementById('train-type-badge');
+      typeBadge.classList.toggle('hidden', !day.shoulderSafe);
+
+      const totalBox = document.getElementById('total-timer-box');
+      totalBox.classList.toggle('hidden', day.kind !== 'workout');
+
+      updateTotalTimerUI();
+      renderTrainStage();
+    }
+
+    /*************************************************************************
+     * NAVEGACIÓN
+     *************************************************************************/
+    function switchTab(tab) {
+      ['plan', 'train', 'progress'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = t === tab
+          ? 'btn-tap flex flex-col items-center justify-center py-2 px-1 rounded-xl text-cyanx bg-cyanx/10 border border-cyanx/25'
+          : 'btn-tap flex flex-col items-center justify-center py-2 px-1 rounded-xl text-gray-400 border border-transparent';
+      });
+      if (tab === 'plan') renderPlan();
+      if (tab === 'train') renderTrainView();
+      if (tab === 'progress') renderProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDay(dayId) {
+      if (state.activeDayId !== dayId) {
+        resetSessionVars();
+        state.activeDayId = dayId;
+        saveState();
+      }
+      switchTab('train');
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+    }
+
+    /*************************************************************************
+     * VISTA 1: PLAN (28 DÍAS)
+     *************************************************************************/
+    function updateHeaderProgress() {
+      const done = Object.keys(state.completed).length;
+      const pct = Math.round((done / 28) * 100);
+      document.getElementById('header-progress-pct').textContent = `${pct}%`;
+      document.getElementById('header-progress-sub').textContent = `${done}/28 días`;
+      const bar = document.getElementById('plan-progress-bar');
+      if (bar) bar.style.width = `${pct}%`;
+      const lbl = document.getElementById('plan-progress-label');
+      if (lbl) lbl.textContent = `${done} de 28 completados`;
+    }
+
+    function renderPlan() {
+      updateHeaderProgress();
+      const container = document.getElementById('weeks-container');
+      container.innerHTML = '';
+
+      for (let w = 1; w <= 4; w++) {
+        const weekDays = PLAN_28.filter(d => d.week === w);
+        const doneInWeek = weekDays.filter(d => state.completed[d.id]).length;
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-surface border border-gray-800 overflow-hidden';
+        card.innerHTML = `
+          <div class="px-4 py-3 bg-[#0c121e] border-b border-gray-800 flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white">Semana ${w}</h2>
+            <span class="text-[11px] font-bold ${doneInWeek === 7 ? 'text-neon' : 'text-cyanx'}">${doneInWeek}/7 días</span>
+          </div>
+          <div class="divide-y divide-gray-800/70" id="week-list-${w}"></div>
+        `;
+        const list = card.querySelector(`#week-list-${w}`);
+
+        weekDays.forEach(day => {
+          const isDone = Boolean(state.completed[day.id]);
+          const isActive = day.id === state.activeDayId;
+          const badge = day.kind === 'rest'
+            ? '<span class="shrink-0 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-cyanx/15 text-cyanx">Descanso</span>'
+            : day.kind === 'assessment'
+              ? '<span class="shrink-0 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Test</span>'
+              : day.shoulderSafe
+                ? '<span class="shrink-0 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-neon">Seguro</span>'
+                : '';
+
+          const row = document.createElement('button');
+          row.onclick = () => openDay(day.id);
+          row.className = `btn-tap w-full text-left px-4 py-3 flex items-center justify-between gap-3 ${isActive ? 'bg-cyanx/5' : 'hover:bg-surface2/40'}`;
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center font-black text-xs border ${
+                isDone ? 'bg-neon/15 border-neon/50 text-neon'
+                  : day.kind === 'rest' ? 'bg-cyanx/10 border-cyanx/30 text-cyanx'
+                  : day.kind === 'assessment' ? 'bg-amber-500/10 border-amber-500/40 text-amber-300'
+                  : 'bg-surface2 border-gray-700 text-gray-300'
+              }">${isDone ? '✓' : `D${day.day}`}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-bold text-white truncate">${day.title}</p>
+                  ${badge}
+                </div>
+                <p class="text-[11px] text-gray-400 truncate mt-0.5">
+                  ${day.kind === 'rest' ? 'Recuperación activa • Checklist'
+                    : day.kind === 'assessment' ? 'Evaluación y registro de récords'
+                    : `${day.rounds} rondas • ${day.exercises.length} ejercicios • Desc ${day.restSec}s`}
+                </p>
+              </div>
+            </div>
+            <svg class="w-4 h-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          `;
+          list.appendChild(row);
+        });
+        container.appendChild(card);
+      }
+    }
+
+    /*************************************************************************
+     * CRONÓMETROS Y FLUJO SUPERSERIE
+     *************************************************************************/
+    function updateTotalTimerUI() {
+      const disp = document.getElementById('total-timer-display');
+      const btn = document.getElementById('btn-toggle-total');
+      if (disp) disp.textContent = formatTime(session.totalSec);
+      if (btn) {
+        if (!session.started) {
+          btn.textContent = 'Iniciar Rutina';
+          btn.className = 'btn-tap px-4 py-2.5 rounded-xl bg-neon text-gray-950 font-extrabold text-xs glow-neon';
+        } else if (session.paused) {
+          btn.textContent = 'Reanudar';
+          btn.className = 'btn-tap px-4 py-2.5 rounded-xl bg-cyanx text-gray-950 font-extrabold text-xs glow-cyan';
+        } else {
+          btn.textContent = 'Pausar';
+          btn.className = 'btn-tap px-4 py-2.5 rounded-xl bg-amber-400 text-gray-950 font-extrabold text-xs';
+        }
+      }
+    }
+
+    function toggleTotalTimer() {
+      const day = getActiveDay();
+      if (day.kind !== 'workout' || session.finished) return;
+
+      if (!session.started) {
+        session.started = true;
+        session.paused = false;
+        session.phase = 'warmup';
+        session.phaseIdx = 0;
+        startTotalTicker();
+        startPhaseStep();
+        renderTrainStage();
+      } else if (session.paused) {
+        session.paused = false;
+        startTotalTicker();
+        if (session.phase === 'warmup' || session.phase === 'cooldown') startPhaseTicker();
+        else if (session.inRest) startRestTicker();
+        else if (session.exRunning) startExTicker();
+      } else {
+        session.paused = true;
+        clearInterval(session.totalInterval);
+        clearInterval(session.phaseInterval);
+        clearInterval(session.exInterval);
+        clearInterval(session.restInterval);
+      }
+      updateTotalTimerUI();
+    }
+
+    function startPhaseStep() {
+      const steps = session.phase === 'warmup' ? WARMUP_STEPS : COOLDOWN_STEPS;
+      const step = steps[session.phaseIdx];
+      if (!step) return;
+      clearInterval(session.phaseInterval);
+      session.phaseTotalSec = step.seconds;
+      session.phaseSecLeft = step.seconds;
+      if (!session.paused) startPhaseTicker();
+    }
+
+    function startPhaseTicker() {
+      clearInterval(session.phaseInterval);
+      session.phaseInterval = setInterval(() => {
+        session.phaseSecLeft--;
+        if (session.phaseSecLeft <= 3 && session.phaseSecLeft > 0) playBeep(620, 0.1, 1);
+        if (session.phaseSecLeft <= 0) {
+          clearInterval(session.phaseInterval);
+          playBeep(920, 0.2, 2);
+          nextPhaseStep();
+          return;
+        }
+        updatePhaseDOM();
+      }, 1000);
+    }
+
+    function updatePhaseDOM() {
+      const valEl = document.getElementById('phase-timer-value');
+      const barEl = document.getElementById('phase-progress-bar');
+      if (valEl) valEl.textContent = formatTime(session.phaseSecLeft);
+      if (barEl && session.phaseTotalSec > 0) {
+        const pct = Math.min(100, Math.max(0, ((session.phaseTotalSec - session.phaseSecLeft) / session.phaseTotalSec) * 100));
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    function nextPhaseStep() {
+      const steps = session.phase === 'warmup' ? WARMUP_STEPS : COOLDOWN_STEPS;
+      if (session.phaseIdx < steps.length - 1) {
+        session.phaseIdx++;
+        startPhaseStep();
+        renderTrainStage();
+      } else if (session.phase === 'warmup') {
+        skipWarmupToWorkout();
+      } else {
+        completeFinalWorkout();
+      }
+    }
+
+    function skipWarmupToWorkout() {
+      clearInterval(session.phaseInterval);
+      session.phase = 'workout';
+      session.currentRound = 1;
+      session.currentExIdx = 0;
+      startCurrentExercise();
+      renderTrainStage();
+      showToast('¡Iniciando Superserie!');
+    }
+
+    function startTotalTicker() {
+      clearInterval(session.totalInterval);
+      session.totalInterval = setInterval(() => {
+        session.totalSec++;
+        updateTotalTimerUI();
+      }, 1000);
+    }
+
+    function resetCurrentSession() {
+      resetSessionVars();
+      renderTrainView();
+      showToast('Sesión reiniciada');
+    }
+
+    function startCurrentExercise() {
+      const day = getActiveDay();
+      const ex = day.exercises[session.currentExIdx];
+      if (!ex) return;
+      session.inRest = false;
+      clearInterval(session.exInterval);
+      clearInterval(session.restInterval);
+
+      if (ex.type === 'iso') {
+        session.exTotalIso = ex.seconds || 30;
+        session.exCountdown = session.exTotalIso;
+      } else {
+        session.exSec = 0;
+      }
+      session.exRunning = true;
+      if (!session.paused) startExTicker();
+    }
+
+    function startExTicker() {
+      clearInterval(session.exInterval);
+      const ex = getActiveDay().exercises[session.currentExIdx];
+      if (!ex) return;
+      session.exInterval = setInterval(() => {
+        if (ex.type === 'iso') {
+          session.exCountdown--;
+          if (session.exCountdown <= 3 && session.exCountdown > 0) playBeep(660, 0.12, 1);
+          if (session.exCountdown <= 0) {
+            session.exCountdown = 0;
+            clearInterval(session.exInterval);
+            session.exRunning = false;
+            playBeep(980, 0.25, 2);
+            showToast('¡Isométrico completado!');
+          }
+        } else {
+          session.exSec++;
+        }
+        updateExerciseTimerDOM();
+      }, 1000);
+    }
+
+    function updateExerciseTimerDOM() {
+      const ex = getActiveDay().exercises[session.currentExIdx];
+      if (!ex) return;
+      const valEl = document.getElementById('ex-timer-value');
+      const barEl = document.getElementById('ex-iso-bar');
+      if (ex.type === 'iso') {
+        if (valEl) valEl.textContent = formatTime(session.exCountdown);
+        if (barEl && session.exTotalIso > 0) {
+          const pct = Math.min(100, Math.max(0, ((session.exTotalIso - session.exCountdown) / session.exTotalIso) * 100));
+          barEl.style.width = `${pct}%`;
+        }
+      } else if (valEl) {
+        valEl.textContent = formatTime(session.exSec);
+      }
+    }
+
+    function completeCurrentExercise() {
+      const day = getActiveDay();
+      clearInterval(session.exInterval);
+      session.exRunning = false;
+      playBeep(740, 0.12, 1);
+
+      const isLastEx = session.currentExIdx >= day.exercises.length - 1;
+      const isLastRound = session.currentRound >= day.rounds;
+
+      if (!isLastEx) {
+        session.currentExIdx++;
+        startCurrentExercise();
+        renderTrainStage();
+      } else if (!isLastRound) {
+        startRestPeriod();
+      } else {
+        finishWorkout();
+      }
+    }
+
+    function startRestPeriod() {
+      const day = getActiveDay();
+      session.inRest = true;
+      session.restTotal = day.restSec || 60;
+      session.restSecLeft = session.restTotal;
+      clearInterval(session.exInterval);
+      clearInterval(session.restInterval);
+      renderTrainStage();
+      if (!session.paused) startRestTicker();
+    }
+
+    function startRestTicker() {
+      clearInterval(session.restInterval);
+      session.restInterval = setInterval(() => {
+        session.restSecLeft--;
+        if (session.restSecLeft <= 3 && session.restSecLeft > 0) playBeep(600, 0.12, 1);
+        if (session.restSecLeft <= 0) {
+          clearInterval(session.restInterval);
+          playBeep(1040, 0.25, 2);
+          showToast('¡Descanso terminado!');
+          skipRest();
+          return;
+        }
+        updateRestDOM();
+      }, 1000);
+    }
+
+    function updateRestDOM() {
+      const valEl = document.getElementById('rest-timer-value');
+      const barEl = document.getElementById('rest-progress-bar');
+      if (valEl) valEl.textContent = formatTime(session.restSecLeft);
+      if (barEl && session.restTotal > 0) {
+        const pct = Math.min(100, Math.max(0, ((session.restTotal - session.restSecLeft) / session.restTotal) * 100));
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    function addRestTime(sec) {
+      session.restSecLeft += sec;
+      session.restTotal = Math.max(session.restTotal, session.restSecLeft);
+      updateRestDOM();
+    }
+
+    function skipRest() {
+      clearInterval(session.restInterval);
+      session.inRest = false;
+      session.currentRound++;
+      session.currentExIdx = 0;
+      startCurrentExercise();
+      renderTrainStage();
+    }
+
+    function finishWorkout() {
+      clearInterval(session.exInterval);
+      clearInterval(session.restInterval);
+      session.exRunning = false;
+      session.inRest = false;
+      session.phase = 'cooldown';
+      session.phaseIdx = 0;
+      playBeep(880, 0.2, 2);
+      showToast('¡Superseries listas! Pasando a Cool-Down');
+      startPhaseStep();
+      renderTrainStage();
+    }
+
+    function completeFinalWorkout() {
+      clearAllIntervals();
+      session.phase = 'done';
+      session.finished = true;
+      session.paused = false;
+      playBeep(880, 0.22, 3);
+      const day = getActiveDay();
+      state.completed[day.id] = {
+        date: new Date().toISOString(),
+        durationSec: session.totalSec,
+        title: day.title,
+      };
+      saveState();
+      updateHeaderProgress();
+      renderTrainStage();
+      showToast('¡Día completado y guardado!');
+    }
+
+    /*************************************************************************
+     * CRONÓMETROS DE EVALUACIÓN / MAX OUT (60s REGRESIVO Y ASCENDENTE PLANK)
+     *************************************************************************/
+    function startAssessTimer(key, mode) {
+      if (assessTimer.activeKey !== key) {
+        clearInterval(assessTimer.interval);
+        assessTimer.activeKey = key;
+        assessTimer.mode = mode;
+        assessTimer.running = false;
+        assessTimer.seconds = mode === 'countdown' ? 60 : 0;
+      }
+      if (assessTimer.running) {
+        clearInterval(assessTimer.interval);
+        assessTimer.running = false;
+      } else {
+        assessTimer.running = true;
+        assessTimer.interval = setInterval(() => {
+          if (assessTimer.mode === 'countdown') {
+            assessTimer.seconds--;
+            if (assessTimer.seconds <= 3 && assessTimer.seconds > 0) playBeep(660, 0.12, 1);
+            if (assessTimer.seconds <= 0) {
+              assessTimer.seconds = 0;
+              clearInterval(assessTimer.interval);
+              assessTimer.running = false;
+              playBeep(980, 0.28, 3);
+              showToast('¡Tiempo cumplido! Ingresa tus reps');
+              renderTrainStage();
+              return;
+            }
+          } else {
+            assessTimer.seconds++;
+          }
+          const el = document.getElementById(`assess-timer-${key}`);
+          if (el) el.textContent = formatTime(assessTimer.seconds);
+        }, 1000);
+      }
+      renderTrainStage();
+    }
+
+    function resetAssessTimer(key, mode) {
+      clearInterval(assessTimer.interval);
+      assessTimer = {
+        activeKey: key,
+        mode,
+        running: false,
+        seconds: mode === 'countdown' ? 60 : 0,
+        interval: null,
+      };
+      renderTrainStage();
+    }
+
+    function stopAndSavePlankAssess(key) {
+      clearInterval(assessTimer.interval);
+      const sec = assessTimer.activeKey === key ? assessTimer.seconds : 0;
+      assessTimer.running = false;
+      const day = getActiveDay();
+      if (!state.assessments[day.id]) state.assessments[day.id] = {};
+      state.assessments[day.id][key] = sec;
+      saveState();
+      const input = document.getElementById(`assess-${key}`);
+      if (input) input.value = sec;
+      playBeep(880, 0.2, 2);
+      showToast(`Plank guardado: ${sec} seg ✓`);
+      renderTrainStage();
+    }
+
+    function renderTrainStage() {
+      const day = getActiveDay();
+      const stage = document.getElementById('train-stage');
+
+      // 1. Día de descanso activo (checklist)
+      if (day.kind === 'rest') {
+        const saved = state.completed[day.id] || {};
+        const checked = saved.checklistDone || [];
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-surface border border-cyanx/30 p-4 space-y-3">
+            <p class="text-xs text-gray-300 leading-relaxed">${day.note}</p>
+            <div class="space-y-2">
+              ${day.checklist.map((item, idx) => {
+                const isC = checked.includes(idx);
+                return `
+                  <button onclick="toggleRestItem(${idx})" class="btn-tap w-full flex items-center gap-3 p-3.5 rounded-xl border text-left ${isC ? 'bg-neon/10 border-neon/40 text-white' : 'bg-[#0a0f18] border-gray-800 text-gray-300'}">
+                    <span class="w-6 h-6 rounded-lg flex items-center justify-center border font-black text-xs shrink-0 ${isC ? 'bg-neon border-neon text-gray-950' : 'border-gray-600'}">${isC ? '✓' : ''}</span>
+                    <span class="text-sm font-semibold ${isC ? 'line-through text-gray-400' : ''}">${item}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <button onclick="markRestDayDone()" class="btn-tap w-full py-4 rounded-2xl bg-neon text-gray-950 font-black text-sm glow-neon">
+              ${state.completed[day.id] ? '✓ Día de Descanso Completado' : 'Marcar Día Completado'}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 2. Día de Evaluación / Max Out Test
+      if (day.kind === 'assessment') {
+        const saved = state.assessments[day.id] || {};
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-surface border border-amber-500/40 p-4 space-y-4">
+            <p class="text-xs text-amber-100 leading-relaxed bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">${day.note}</p>
+            <div class="space-y-3">
+              ${day.metrics.map(m => {
+                const isIso = m.unit === 'seg';
+                const mode = isIso ? 'stopwatch' : 'countdown';
+                const isActive = assessTimer.activeKey === m.key;
+                const displaySec = isActive ? assessTimer.seconds : (isIso ? 0 : 60);
+                const isRunning = isActive && assessTimer.running;
+                return `
+                  <div class="rounded-xl bg-[#0a0f18] border ${isRunning ? (isIso ? 'border-neon' : 'border-cyanx') : 'border-gray-800'} p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="text-xs font-extrabold text-white">${m.label}</label>
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${isIso ? 'bg-neon/15 text-neon' : 'bg-cyanx/15 text-cyanx'}">
+                        ${isIso ? '▲ Ascendente' : '⏱ 60s Regresivo'}
+                      </span>
+                    </div>
+
+                    <div class="rounded-xl bg-surface border border-gray-800 py-3 text-center">
+                      <p id="assess-timer-${m.key}" class="text-4xl font-black tabular-nums ${isIso ? 'text-neon' : 'text-cyanx'}">${formatTime(displaySec)}</p>
+                    </div>
+
+                    <div class="grid ${isIso ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+                      <button onclick="startAssessTimer('${m.key}', '${mode}')" class="btn-tap py-2.5 rounded-xl ${isRunning ? 'bg-amber-400 text-gray-950' : (isIso ? 'bg-neon text-gray-950' : 'bg-cyanx text-gray-950')} font-extrabold text-xs">
+                        ${isRunning ? 'Pausar' : 'Iniciar'}
+                      </button>
+                      <button onclick="resetAssessTimer('${m.key}', '${mode}')" class="btn-tap py-2.5 rounded-xl bg-surface2 border border-gray-700 text-gray-200 font-bold text-xs">
+                        Reiniciar
+                      </button>
+                      ${isIso ? `
+                        <button onclick="stopAndSavePlankAssess('${m.key}')" class="btn-tap py-2.5 rounded-xl bg-emerald-500/20 border border-neon/50 text-neon font-extrabold text-xs">
+                          Detener y Guardar
+                        </button>
+                      ` : ''}
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                      <input id="assess-${m.key}" type="number" min="0" value="${saved[m.key] ?? ''}" placeholder="0"
+                        class="w-full px-3 py-2.5 rounded-xl bg-surface border border-gray-700 text-white font-black text-lg focus:border-cyanx outline-none tabular-nums" />
+                      <span class="text-xs font-bold text-cyanx w-12">${m.unit}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <button onclick="saveAssessment()" class="btn-tap w-full py-4 rounded-2xl bg-neon text-gray-950 font-black text-sm glow-neon">
+              Guardar Récords y Completar Día
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. Resumen al finalizar entrenamiento
+      if (session.finished) {
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-surface border border-neon/50 p-6 text-center space-y-4 glow-neon">
+            <div class="w-16 h-16 mx-auto rounded-full bg-neon/20 border border-neon flex items-center justify-center text-neon text-3xl font-black">✓</div>
+            <h3 class="text-xl font-black text-white">¡Rutina Completada!</h3>
+            <div class="rounded-xl bg-[#0a0f18] border border-gray-800 p-4">
+              <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Tiempo Total</p>
+              <p class="text-4xl font-black text-neon tabular-nums mt-1">${formatTime(session.totalSec)}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="switchTab('plan')" class="btn-tap py-3.5 rounded-xl bg-surface2 border border-gray-700 text-xs font-bold text-white">Ver Plan</button>
+              <button onclick="switchTab('progress')" class="btn-tap py-3.5 rounded-xl bg-cyanx text-gray-950 text-xs font-extrabold">Ver Progreso</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 4. Vista previa antes de iniciar
+      if (!session.started) {
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-surface border border-gray-800 p-4 space-y-3">
+            <p class="text-xs text-gray-300 bg-[#0a0f18] border border-gray-800 rounded-xl p-3 leading-relaxed">${day.note}</p>
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Superserie</span>
+              <span class="text-xs font-bold text-neon">${day.rounds} rondas + Warm-Up/Cool-Down</span>
+            </div>
+            <div class="space-y-2">
+              ${day.exercises.map((ex, i) => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#0a0f18] border border-gray-800">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 h-6 shrink-0 rounded-lg bg-surface2 text-cyanx font-black text-xs flex items-center justify-center">${i + 1}</span>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-white truncate">${ex.name}</p>
+                      <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="text-[10px] text-gray-400">${ex.type === 'iso' ? 'Isométrico' : 'Repeticiones'}</span>
+                        ${ex.safe ? '<span class="text-[9px] font-bold px-1.5 rounded bg-emerald-500/15 text-neon">Hombro seguro</span>' : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-extrabold shrink-0 ${ex.type === 'iso' ? 'text-neon' : 'text-cyanx'}">${ex.target}</span>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="toggleTotalTimer()" class="btn-tap w-full py-4 rounded-2xl bg-neon text-gray-950 font-black text-base glow-neon mt-1">
+              ▶ Iniciar Warm-Up (5 min) + Rutina
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 4B. Fase de Calentamiento (Warm-Up) o Vuelta a la Calma (Cool-Down)
+      if (session.phase === 'warmup' || session.phase === 'cooldown') {
+        const isWarm = session.phase === 'warmup';
+        const steps = isWarm ? WARMUP_STEPS : COOLDOWN_STEPS;
+        const step = steps[session.phaseIdx];
+        const pct = session.phaseTotalSec > 0 ? ((session.phaseTotalSec - session.phaseSecLeft) / session.phaseTotalSec) * 100 : 0;
+
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-surface border ${isWarm ? 'border-amber-400/50' : 'border-cyanx/50 glow-cyan'} p-5 text-center space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full ${isWarm ? 'bg-amber-400/15 text-amber-300' : 'bg-cyanx/15 text-cyanx'} text-[11px] font-extrabold uppercase">
+                ${isWarm ? '🔥 Calentamiento (Warm-Up)' : '🧊 Estiramiento (Cool-Down)'}
+              </span>
+              <span class="text-xs font-bold text-gray-400">${session.phaseIdx + 1}/${steps.length}</span>
+            </div>
+            <div>
+              <h3 class="text-xl font-black text-white leading-tight">${step.name}</h3>
+              <p class="text-xs text-gray-300 mt-1.5 leading-relaxed">${step.tip}</p>
+            </div>
+            <p id="phase-timer-value" class="text-6xl font-black tabular-nums ${isWarm ? 'text-amber-300' : 'text-cyanx'}">${formatTime(session.phaseSecLeft)}</p>
+            <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+              <div id="phase-progress-bar" class="h-full ${isWarm ? 'bg-amber-400' : 'bg-cyanx'} transition-all duration-300" style="width:${pct}%;"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              ${isWarm
+                ? `<button onclick="skipWarmupToWorkout()" class="btn-tap py-3.5 rounded-xl bg-surface2 border border-gray-700 text-gray-200 font-bold text-xs">Saltar Warm-Up</button>`
+                : `<button onclick="completeFinalWorkout()" class="btn-tap py-3.5 rounded-xl bg-surface2 border border-gray-700 text-gray-200 font-bold text-xs">Finalizar Rutina</button>`
+              }
+              <button onclick="nextPhaseStep()" class="btn-tap py-3.5 rounded-xl ${isWarm ? 'bg-amber-400 text-gray-950' : 'bg-cyanx text-gray-950'} font-black text-xs">
+                ${session.phaseIdx < steps.length - 1 ? 'Siguiente →' : (isWarm ? 'Ir a Superserie →' : '✓ Terminar Todo')}
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 5. Descanso entre superseries
+      if (session.inRest) {
+        const pct = session.restTotal > 0 ? ((session.restTotal - session.restSecLeft) / session.restTotal) * 100 : 0;
+        stage.innerHTML = `
+          <div class="rounded-2xl bg-surface border border-cyanx/50 p-5 text-center space-y-4 glow-cyan">
+            <span class="inline-block px-3 py-1 rounded-full bg-cyanx/15 text-cyanx text-xs font-extrabold uppercase">Descanso entre Superseries</span>
+            <p class="text-xs text-gray-400">Completaste ronda ${session.currentRound} de ${day.rounds}.</p>
+            <p id="rest-timer-value" class="text-6xl font-black tabular-nums text-cyanx">${formatTime(session.restSecLeft)}</p>
+            <div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden">
+              <div id="rest-progress-bar" class="h-full bg-cyanx transition-all duration-300" style="width: ${pct}%;"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button onclick="addRestTime(15)" class="btn-tap py-4 rounded-2xl bg-surface2 border border-gray-700 text-white font-extrabold text-sm">+15 seg</button>
+              <button onclick="skipRest()" class="btn-tap py-4 rounded-2xl bg-cyanx text-gray-950 font-black text-sm">Saltar →</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 6. Ejercicio activo
+      const ex = day.exercises[session.currentExIdx];
+      const nextEx = day.exercises[session.currentExIdx + 1];
+      const isIso = ex.type === 'iso';
+      const isoPct = isIso && session.exTotalIso > 0 ? ((session.exTotalIso - session.exCountdown) / session.exTotalIso) * 100 : 0;
+
+      stage.innerHTML = `
+        <div class="rounded-2xl bg-surface border ${isIso ? 'border-neon/50 glow-neon' : 'border-cyanx/40 glow-cyan'} p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-surface2 border border-gray-700 text-xs font-extrabold text-white">Ronda ${session.currentRound}/${day.rounds}</span>
+            <span class="text-xs font-bold text-gray-400">Ejercicio ${session.currentExIdx + 1}/${day.exercises.length}</span>
+          </div>
+          <div class="text-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider ${isIso ? 'text-neon' : 'text-cyanx'}">
+              ${isIso ? '⏱ Isométrico • Cuenta Regresiva' : '▲ Repeticiones • Cronómetro Ascendente'}
+            </span>
+            <h3 class="text-2xl font-black text-white mt-1 leading-tight">${ex.name}</h3>
+            <p class="text-base font-extrabold ${isIso ? 'text-neon' : 'text-cyanx'} mt-1">Objetivo: ${ex.target}</p>
+          </div>
+          <div class="rounded-2xl bg-[#0a0f18] border border-gray-800 p-5 text-center">
+            <p id="ex-timer-value" class="text-6xl font-black tabular-nums ${isIso ? 'text-neon' : 'text-white'}">${formatTime(isIso ? session.exCountdown : session.exSec)}</p>
+            ${isIso ? `<div class="w-full h-3 rounded-full bg-gray-800 overflow-hidden mt-4"><div id="ex-iso-bar" class="h-full bg-neon transition-all duration-300" style="width:${isoPct}%;"></div></div>` : '<p class="text-[11px] text-gray-400 mt-2">Midiendo duración de la serie</p>'}
+          </div>
+          <button onclick="completeCurrentExercise()" class="btn-tap w-full py-5 rounded-2xl bg-neon text-gray-950 font-black text-base glow-neon">
+            ${!nextEx && session.currentRound >= day.rounds ? '✓ Terminar Rutina' : !nextEx ? 'Listo / Ir a Descanso →' : 'Listo / Siguiente Ejercicio →'}
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleRestItem(idx) {
+      const day = getActiveDay();
+      if (!state.completed[day.id]) state.completed[day.id] = { date: new Date().toISOString(), durationSec: 0, checklistDone: [] };
+      const arr = state.completed[day.id].checklistDone || [];
+      const pos = arr.indexOf(idx);
+      if (pos >= 0) arr.splice(pos, 1); else arr.push(idx);
+      state.completed[day.id].checklistDone = arr;
+      saveState();
+      updateHeaderProgress();
+      renderTrainStage();
+    }
+
+    function markRestDayDone() {
+      const day = getActiveDay();
+      state.completed[day.id] = {
+        date: new Date().toISOString(),
+        durationSec: 0,
+        title: day.title,
+        checklistDone: day.checklist.map((_, i) => i),
+      };
+      saveState();
+      updateHeaderProgress();
+      playBeep(880, 0.2, 2);
+      renderTrainStage();
+      showToast('Descanso completado ✓');
+    }
+
+    function saveAssessment() {
+      const day = getActiveDay();
+      const record = {};
+      day.metrics.forEach(m => {
+        const val = parseInt(document.getElementById(`assess-${m.key}`)?.value, 10);
+        record[m.key] = isNaN(val) ? 0 : val;
+      });
+      state.assessments[day.id] = record;
+      state.completed[day.id] = { date: new Date().toISOString(), durationSec: 0, title: day.title };
+      saveState();
+      updateHeaderProgress();
+      playBeep(920, 0.22, 2);
+      showToast('Récords guardados ✓');
+    }
+
+    /*************************************************************************
+     * VISTA 3: PROGRESO Y COMPARATIVA SEMANA 1 VS SEMANA 4
+     *************************************************************************/
+    function renderProgress() {
+      const keys = Object.keys(state.completed).map(Number).sort((a, b) => a - b);
+      const count = keys.length;
+      const totalTime = keys.reduce((acc, k) => acc + (state.completed[k].durationSec || 0), 0);
+      let streak = 0;
+      if (count > 0) {
+        streak = 1;
+        for (let i = keys.length - 1; i > 0; i--) {
+          if (keys[i] - keys[i - 1] === 1) streak++; else break;
+        }
+      }
+      document.getElementById('stat-days').innerHTML = `${count}<span class="text-base text-gray-500 font-bold">/28</span>`;
+      document.getElementById('stat-pct').textContent = `${Math.round((count / 28) * 100)}%`;
+      document.getElementById('stat-time').textContent = formatTime(totalTime);
+      document.getElementById('stat-streak').textContent = `${streak} ${streak === 1 ? 'día' : 'días'}`;
+
+      // Comparativa Semana 1 (Día 7) vs Semana 4 (Día 27 - MAX OUT TEST DAY)
+      const w1 = state.assessments[7] || {};
+      const w4 = state.assessments[27] || {};
+      const rows = [
+        { label: 'Knee Push-ups (1m)', k: 'pushups', u: 'reps' },
+        { label: 'Squats c/banda (1m)', k: 'squats', u: 'reps' },
+        { label: 'Plank hold máximo', k: 'plank', u: 'seg' },
+      ];
+      document.getElementById('comparison-table').innerHTML = rows.map(r => {
+        const v1 = w1[r.k] ?? '-';
+        const v4 = w4[r.k] ?? '-';
+        const diff = (typeof v1 === 'number' && typeof v4 === 'number') ? v4 - v1 : null;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#0a0f18] border border-gray-800">
+            <span class="font-semibold text-gray-300">${r.label}</span>
+            <div class="flex items-center gap-2 font-black tabular-nums">
+              <span class="text-gray-400">S1: ${v1}</span>
+              <span class="text-gray-600">→</span>
+              <span class="text-cyanx">S4: ${v4}</span>
+              ${diff !== null ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${diff >= 0 ? 'bg-neon/15 text-neon' : 'bg-red-500/15 text-red-400'}">${diff >= 0 ? `+${diff}` : diff}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const list = document.getElementById('history-list');
+      if (count === 0) {
+        list.innerHTML = '<p class="text-center py-4 text-gray-500">Aún no has completado ningún día.</p>';
+        return;
+      }
+      list.innerHTML = keys.slice().reverse().map(id => {
+        const entry = state.completed[id];
+        const day = PLAN_28.find(d => d.id === id);
+        const dt = entry.date ? new Date(entry.date).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' }) : '';
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-[#0a0f18] border border-gray-800">
+            <div>
+              <p class="font-bold text-white">S${day?.week} D${day?.day} • ${day?.title}</p>
+              <p class="text-[11px] text-gray-400">${dt}</p>
+            </div>
+            <span class="font-extrabold text-neon tabular-nums">${day?.kind === 'rest' ? 'Descanso ✓' : day?.kind === 'assessment' ? 'Test ✓' : formatTime(entry.durationSec || 0)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clearAllProgress() {
+      state.completed = {};
+      state.assessments = {};
+      saveState();
+      updateHeaderProgress();
+      renderProgress();
+      showToast('Progreso reiniciado');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPlan();
+    });
+  </script>
+</body>
+</html>
